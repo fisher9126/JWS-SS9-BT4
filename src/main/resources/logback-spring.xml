@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds">
+
+    <!-- Định nghĩa pattern log dùng chung -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+
+    <!-- ================== PROFILE: DEV ================== -->
+    <springProfile name="dev">
+
+        <!-- In log ra console với mức DEBUG -->
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${LOG_PATTERN}</pattern>
+            </encoder>
+        </appender>
+
+        <!-- Root logger cho DEV: level DEBUG, dùng ConsoleAppender -->
+        <root level="DEBUG">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <!-- ================== PROFILE: PROD ================== -->
+    <springProfile name="prod">
+
+        <!-- Appender ghi file với cơ chế xoay vòng theo dung lượng + ngày -->
+        <appender name="ROLLING_FILE"
+                  class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+            <!-- File log hiện tại -->
+            <file>logs/app.log</file>
+
+            <!-- Chiến lược xoay vòng: kết hợp ngày + kích thước -->
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <!-- Mẫu tên file log sau khi rotate -->
+                <!-- Ví dụ: logs/app-2026-05-25.0.log.gz -->
+                <fileNamePattern>logs/app-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+
+                <!-- Giới hạn kích thước mỗi file: 10MB -->
+                <maxFileSize>10MB</maxFileSize>
+
+                <!-- Giữ log tối đa 30 ngày -->
+                <maxHistory>30</maxHistory>
+
+                <!-- (Tùy chọn) giới hạn tổng dung lượng để an toàn hơn, ví dụ 1GB -->
+                <!-- <totalSizeCap>1GB</totalSizeCap> -->
+            </rollingPolicy>
+
+            <encoder>
+                <pattern>${LOG_PATTERN}</pattern>
+            </encoder>
+        </appender>
+
+        <!-- Root logger cho PROD: level INFO, dùng RollingFileAppender -->
+        <root level="INFO">
+            <appender-ref ref="ROLLING_FILE"/>
+        </root>
+    </springProfile>
+
+</configuration>
